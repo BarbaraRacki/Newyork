@@ -258,11 +258,14 @@ const DAYS = [
   items:[
    {h:14.9,t:"14:55",x:"Ryanair Zagreb → Milano Bergamo",s:"Slijetanje u BGY u 16:10"},
    {h:17,t:"≈ 17:30",x:"Orioshuttle Bergamo → Malpensa",s:"≈ 1,5 h · 25 € po osobi · vikendom samo 3 polaska"},
-   {h:20,t:"Večer",x:"Noćenje u Hotelu Villa Malpensa",s:"Doručak od 6:00, prijevoz do aerodroma uključen"}],
+   {h:19,t:"≈ 19:00",x:"Nazovi hotel za shuttle s Malpense",s:"+39 0331 230944 ili WhatsApp +39 334 6739607 · 3,50 € po osobi · T1 izlaz 06 / T2 izlaz 06 kod ljekarne"},
+   {h:20,t:"Večer",x:"Noćenje u Hotelu Villa Malpensa",s:"Doručak od 6:00 · na recepciji rezerviraj shuttle za jutro"}],
   blocks:[{k:"tip",x:"Kartu za Orioshuttle kupite unaprijed – subotom ima samo tri polaska."},
+   {k:"go",t:"transferi",x:"Hotelski shuttle – brojevi i mjesta preuzimanja"},
    {k:"links",l:[["Kupi kartu za Orioshuttle","https://www.orioshuttle.com/en/buy-tickets?from=Bgy_Ar&to=Mxp&departureDate=05%2F12%2F2026&time=17%3A30&isRoundTrip=0"]]}]},
  {id:"2026-12-06", n:1, dow:"Nedjelja", d:"6. 12.", title:"Dobrodošli u New York", sub:"Prvi susret s gradom koji nikad ne spava", tz:"ny",
   items:[
+   {h:0.5,t:"≈ 6:30",x:"Hotelski shuttle do Terminala 1",s:"Rezerviraj večer prije na recepciji · polasci svakih 30 min · 3,50 € po osobi"},
    {h:3.7,t:"09:45",x:"United Malpensa → Newark",s:"Vrijeme polaska po talijanskom vremenu"},
    {h:12.08,t:"12:05",x:"Slijetanje u Newark (EWR)",go:["transferi","Kako do hotela"]},
    {h:12.6,t:"Zatim",x:"Putovnice, carina i transfer do Manhattana",s:"AirTrain + NJ Transit (≈ $20) ili autobus 62 + PATH (≈ $5) – vidi Transferi"},
@@ -851,7 +854,8 @@ function vTransferi(){
 
   <div class="sec-title">Italija</div>
   <div class="card"><h3>Orioshuttle Bergamo ⇄ Malpensa</h3><p class="muted" style="margin:6px 0 0">Izravni autobus, ≈ 1,5 h, staje na oba terminala Malpense. 25 € po osobi u jednom smjeru. Subotom samo 3 polaska – kartu za 5. 12. kupi unaprijed.</p>
-    <a class="btn sm" style="margin-top:10px" href="https://www.orioshuttle.com/en/buy-tickets?from=Bgy_Ar&to=Mxp&departureDate=05%2F12%2F2026&time=17%3A30&isRoundTrip=0" target="_blank" rel="noopener">↗ Kupi kartu</a></div>`;
+    <a class="btn sm" style="margin-top:10px" href="https://www.orioshuttle.com/en/buy-tickets?from=Bgy_Ar&to=Mxp&departureDate=05%2F12%2F2026&time=17%3A30&isRoundTrip=0" target="_blank" rel="noopener">↗ Kupi kartu</a></div>
+  <div class="card"><h3>Malpensa ⇄ Hotel Villa Malpensa</h3>${VM_SHUTTLE}</div>`;
 }
 /* ================= KARTE / ULAZNICE ================= */
 function dayTickets(dayId){
@@ -963,6 +967,17 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => { if (e.target.id === "fileTicket" && TK && e.target.files.length){ syncTK(); addTicketFiles([...e.target.files]); } });
 
+const VM_SHUTTLE = `<div class="opt" style="background:#FBF7EF;border-color:#EADFC8">
+    <b>Hotelski shuttle Villa Malpensa</b>
+    <p>Svaki dan 5–24 h · <b>3,50 € po osobi po vožnji</b> (glomazna prtljaga +5 €) · 8 mjesta</p>
+    <p style="margin-top:8px"><b>S aerodroma u hotel:</b> nakon preuzimanja prtljage nazovi hotel i dođu po vas.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      <a class="btn sm solid" href="tel:+390331230944">📞 +39 0331 230944</a>
+      <a class="btn sm" href="https://wa.me/393346739607" target="_blank" rel="noopener">💬 WhatsApp +39 334 6739607</a>
+    </div>
+    <p style="margin-top:10px"><b>Mjesta preuzimanja:</b></p>
+    <p>• <b>Terminal 1:</b> izlaz 06, razina dolazaka (Arrivals)<br>• <b>Željeznička stanica (Terminal 1):</b> autobusno stajalište ispred hotela Sheraton<br>• <b>Terminal 2:</b> izlaz 06, kod znaka ljekarne</p>
+    <p style="margin-top:8px"><b>Iz hotela na aerodrom:</b> rezervacija na recepciji (otvorena 0–24 h), polasci svakih 30 minuta.</p></div>`;
 function vInfo(){
   const st = S.settings;
   return `<div class="card"><h3>Letovi</h3>
@@ -974,7 +989,7 @@ function vInfo(){
     ${flight("Pon 14. 12. · Ryanair","20:20","BGY","21:35","ZAG")}
     <p class="muted small">Orioshuttle Bergamo ⇄ Malpensa, ≈ 1,5 h, 25 € po osobi u jednom smjeru.</p></div>
   <div class="card"><h3>Smještaj</h3>
-    <div class="place" style="margin-top:8px"><b>Hotel Villa Malpensa</b> <span class="pill">5. – 6. 12.</span> <span class="pill">65 € po osobi</span><p>Uz aerodrom. Doručak od 6:00, prijevoz do aerodroma uključen.</p></div>
+    <div class="place" style="margin-top:8px"><b>Hotel Villa Malpensa</b> <span class="pill">5. – 6. 12.</span> <span class="pill">65 € po osobi</span><p>Uz aerodrom. Doručak od 6:00.</p>${VM_SHUTTLE}</div>
     <div class="place"><b>Hotel 309</b> <span class="pill">6. – 13. 12.</span> <span class="pill">709 € po osobi</span><p>309 West 14th Street, Chelsea · bez doručka · podzemna 14 St – 8 Av (A/C/E) ispred vrata</p>
     <a class="btn sm" style="margin-top:8px" href="${gm("Hotel 309, 309 W 14th St")}" target="_blank" rel="noopener">↗ Hotel na karti</a></div></div>
   <div class="card"><h3>Kalkulator</h3>
