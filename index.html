@@ -430,7 +430,7 @@ const CATS = [
   {id:"smjestaj", n:"Smještaj", e:"🏨"},
   {id:"ostalo", n:"Ostalo", e:"✦"}
 ];
-const DEFAULT_SETTINGS = {rate:0.909, budgets:{hrana:482, prijevoz:131, ulaznice:0, shopping:0, smjestaj:0, ostalo:35}};
+const DEFAULT_SETTINGS = {rate:0.9259, budgets:{hrana:482, prijevoz:131, ulaznice:0, shopping:0, smjestaj:0, ostalo:35}};
 // Plaćeno prije puta, po osobi (€)
 const PREPAID = [
   {e:"✈", n:"Ryanair Zagreb ⇄ Bergamo", s:"povratna karta", a:83.93},
@@ -499,6 +499,8 @@ const S = {
   items: LS.get("items", {}), hidden: LS.get("hidden", {}), tickets: LS.get("tickets", {}), debts: LS.get("debts", {}), settings: mergeSettings(LS.get("settings", {})),
   name: LS.get("name", ""), note:""
 };
+// Jednokratno: spremljeni tečaj 1 € = 1,10 $ (ili stari 0,87) prebaci na 1 € = 1,08 $
+if (!LS.get("rateMig108", false)){ const r = S.settings.rate; if (r && (Math.abs(r - 1/1.1) < 0.002 || Math.abs(r - 0.87) < 0.002)){ S.settings.rate = 0.9259; LS.set("settings", S.settings); } LS.set("rateMig108", true); }
 if (!("localStorage" in window) || !LS.set("probe", 1)) S.note = "Preglednik ne dopušta spremanje – podaci se neće sačuvati. Isključite privatni način rada.";
 function persist(col){ if (!LS.set(col, S[col])) { toast("Spremanje nije uspjelo – na uređaju nema mjesta."); return false; } return true; }
 async function putDoc(col, id, data){ S[col][id] = data; render(); if (!persist(col)) throw new Error("ls"); }
@@ -652,7 +654,7 @@ let tab = "danas", planDay = null, costDay = "all", listTab = "pre";
 function setTab(t){ tab = t; if (location.hash !== "#"+t) history.replaceState(null, "", "#"+t); window.scrollTo(0,0); render(); }
 window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["danas","plan","troskovi","karte","transferi","popisi","info"].includes(t) && t !== tab){ tab = t; render(); } });
 
-function expEur(e){ return e.cur === "EUR" ? e.amt : e.amt * (S.settings.rate || 0.909); }
+function expEur(e){ return e.cur === "EUR" ? e.amt : e.amt * (S.settings.rate || 0.9259); }
 function expList(){ return Object.entries(S.expenses).map(([id,e]) => ({id, ...e})).sort((a,b) => (b.created||0) - (a.created||0)); }
 function sumEur(list){ return list.reduce((s,e) => s + expEur(e), 0); }
 
@@ -751,7 +753,7 @@ function expRow(e){
 }
 /* ================= DUGOVANJA ================= */
 function debtList(){ return Object.entries(S.debts).map(([id,d]) => ({id, ...d})).sort((a,b) => (b.created||0) - (a.created||0)); }
-function debtEur(d){ return d.cur === "EUR" ? d.amt : d.amt * (S.settings.rate || 0.909); }
+function debtEur(d){ return d.cur === "EUR" ? d.amt : d.amt * (S.settings.rate || 0.9259); }
 function people(){ return [...new Set(debtList().map(d => (d.person||"").trim()).filter(Boolean))]; }
 function peopleList(){ return `<datalist id="debtPeople">${people().map(p => `<option value="${esc(p)}">`).join("")}</datalist>`; }
 function balances(){
@@ -776,7 +778,7 @@ function settledFor(day){
 function debtSummaryCard(){
   const b = balances(), open = debtList().filter(d => !d.settled).length;
   return `<div class="card"><div class="row between"><div class="sec-title" style="margin:0">Dugovanja</div><button class="btn sm solid" data-dnew="1">+ Dug</button></div>
-    ${b.length ? b.map(([p,v,c]) => `<div class="row between" style="padding:9px 0;border-top:1px solid var(--line)"><span>${v > 0 ? `<b style="font-weight:500">${esc(p)}</b> ti duguje` : `Duguješ <b style="font-weight:500">${esc(p)}</b>`}</span><span class="amt" style="color:${v > 0 ? "var(--ok)" : "var(--bad)"}"><b>${c === "EUR" ? eur(Math.abs(v)) : usd(Math.abs(v))}</b>${c === "EUR" ? "" : `<small>≈ ${eur(Math.abs(v) * (S.settings.rate || 0.909))}</small>`}</span></div>`).join("")
+    ${b.length ? b.map(([p,v,c]) => `<div class="row between" style="padding:9px 0;border-top:1px solid var(--line)"><span>${v > 0 ? `<b style="font-weight:500">${esc(p)}</b> ti duguje` : `Duguješ <b style="font-weight:500">${esc(p)}</b>`}</span><span class="amt" style="color:${v > 0 ? "var(--ok)" : "var(--bad)"}"><b>${c === "EUR" ? eur(Math.abs(v)) : usd(Math.abs(v))}</b>${c === "EUR" ? "" : `<small>≈ ${eur(Math.abs(v) * (S.settings.rate || 0.9259))}</small>`}</span></div>`).join("")
       : `<p class="muted small" style="margin:8px 0 0">${Object.keys(S.debts).length ? "Sve je podmireno. 🎉" : "Kad netko plati za tebe ili ti za nekoga, zapiši to ovdje – ili pri unosu troška odaberi „Duguje mi pola“."}</p>`}
     ${open ? `<p class="muted small" style="margin:8px 0 0">${open} ${open === 1 ? "otvoreni dug" : "otvorenih dugova"} · kvačicom označi podmireno</p>` : ""}</div>`;
 }
@@ -833,7 +835,7 @@ document.addEventListener("click", e => {
 });
 
 function vTroskovi(){
-  const all = expList(), st = S.settings, rate = st.rate || 0.909;
+  const all = expList(), st = S.settings, rate = st.rate || 0.9259;
   const SD = settledFor(null);
   const total = sumEur(all) + SD.net;
   const budgetTotal = Object.values(st.budgets).reduce((a,b) => a + (+b||0), 0);
@@ -1102,7 +1104,7 @@ function vInfo(){
     <dt>ESTA</dt><dd>Online prijava unaprijed</dd></dl></div>
   <div class="card"><h3>Sve rute</h3>${DAYS.flatMap(d => d.blocks.filter(b => b.k==="links").flatMap(b => b.l.filter(([,u]) => u.includes("/dir/")).map(([n,u]) => `<div class="li"><div class="grow">${esc(n)}<small>${esc(d.dow)}, ${esc(d.d)}</small></div><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">↗</a></div>`))).join("")}</div>
   <div class="card"><h3>Postavke troškova</h3>
-    <form id="setForm"><label class="f">Tečaj: 1 € = ? $</label><input class="inp" id="setRate" inputmode="decimal" value="${esc(fmt(1/(st.rate||0.909)))}">
+    <form id="setForm"><label class="f">Tečaj: 1 € = ? $</label><input class="inp" id="setRate" inputmode="decimal" value="${esc(fmt(1/(st.rate||0.9259)))}">
     <label class="f">Budžet po kategorijama (€, po osobi)</label>
     ${CATS.map(c => `<div class="row" style="margin-bottom:8px"><span class="grow">${c.e} ${esc(c.n)}</span><input class="inp" style="width:110px;text-align:right" inputmode="decimal" data-bud="${c.id}" value="${esc(String(st.budgets[c.id]||0))}"></div>`).join("")}
     <button class="btn solid block" type="submit" style="margin-top:6px">Spremi postavke</button></form>
@@ -1139,7 +1141,7 @@ function drawSheet(){
   $("#sheet").classList.remove("install");
   const dayOpts = [["pre","Prije puta"], ...DAYS.map(d => [d.id, `${d.dow}, ${d.d}`])];
   const n = parseNum(F.amtStr);
-  const conv = isFinite(n) && F.cur === "USD" ? `≈ ${eur(n * (S.settings.rate||0.909))}` : "";
+  const conv = isFinite(n) && F.cur === "USD" ? `≈ ${eur(n * (S.settings.rate||0.9259))}` : "";
   $("#sheet").innerHTML = `<div class="handle"></div>
     <div class="row between"><h2>${F.id?"Uredi trošak":"Novi trošak"}</h2><button class="btn sm" data-close>Zatvori</button></div>
     <label class="f">Iznos</label>
@@ -1238,9 +1240,9 @@ $("#sheetWrap").addEventListener("click", e => { if (e.target.id === "sheetWrap"
   syncForm(); F.newFile = f; F.preview = URL.createObjectURL(f); drawSheet();
 }));
 document.addEventListener("input", e => {
-  if (e.target.id === "fAmt" && F){ F.amtStr = e.target.value; const n = parseNum(F.amtStr); $("#fConv").textContent = isFinite(n) && F.cur==="USD" ? `≈ ${eur(n*(S.settings.rate||0.909))}` : ""; }
+  if (e.target.id === "fAmt" && F){ F.amtStr = e.target.value; const n = parseNum(F.amtStr); $("#fConv").textContent = isFinite(n) && F.cur==="USD" ? `≈ ${eur(n*(S.settings.rate||0.9259))}` : ""; }
   if (e.target.id === "calcIn"){
-    const n = parseNum(e.target.value), r = S.settings.rate || 0.909, o = $("#calcOut");
+    const n = parseNum(e.target.value), r = S.settings.rate || 0.9259, o = $("#calcOut");
     if (!isFinite(n)){ o.innerHTML = ""; return; }
     o.innerHTML = `<dt>U eurima</dt><dd>${eur(n*r)}</dd><dt>+ porez 8,9 %</dt><dd>${usd(n*1.089)} · ${eur(n*1.089*r)}</dd><dt>Napojnica 18 %</dt><dd>${usd(n*.18)} → ukupno ${usd(n*1.18)}</dd><dt>Napojnica 20 %</dt><dd>${usd(n*.2)} → ukupno ${usd(n*1.2)}</dd>`;
   }
