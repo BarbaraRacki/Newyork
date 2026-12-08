@@ -842,7 +842,8 @@ function vTroskovi(){
     const d = dayById(id); const s = id==="all" ? total : sumEur(all.filter(e => e.day===id));
     return `<button class="chip ${costDay===id?"on":""} ${id===T.k?"today":""}" data-cday="${id}"><small>${id==="all"?"sve":id==="pre"?"prije":d.d.replace(". 12.",".")}</small><b>${s?fmt(s,0)+" €":"–"}</b></button>`;
   }).join("")}</div>`;
-  const groups = costDay === "all" ? ["pre",...DAYS.map(d=>d.id)] : [costDay];
+  // "Sve": od današnjeg dana prema natrag (najnoviji prvi), "Prije puta" na kraju
+  const groups = costDay === "all" ? [...DAYS.map(d=>d.id)].reverse().concat("pre") : [costDay];
   let any = false;
   groups.forEach(g => {
     const l = all.filter(e => e.day === g), dl = debtList().filter(d => d.day === g);
