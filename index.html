@@ -761,6 +761,12 @@ function debtRow(d){
     <button class="grow" data-dedit="${esc(d.id)}" style="background:none;border:0;padding:0;text-align:left;min-width:0"><div>${who}</div><div class="muted small">${esc(d.desc || "")}${d.settled ? " · podmireno" : ""}</div></button>
     <div class="amt" style="color:${d.dir === "owed" ? "var(--ok)" : "var(--bad)"}"><b>${d.dir === "owed" ? "+" : "−"}${main}</b>${d.cur === "EUR" ? "" : `<small>≈ ${eur(debtEur(d))}</small>`}</div></div>`;
 }
+// Podmireni dugovi u izračunu potrošnje: platila sam dug → +potrošeno; meni vraćeno → −potrošeno
+function settledFor(day){
+  let paid = 0, got = 0;
+  debtList().filter(d => d.settled && (day == null || d.day === day)).forEach(d => { if (d.dir === "owe") paid += debtEur(d); else got += debtEur(d); });
+  return {paid, got, net: paid - got};
+}
 function debtSummaryCard(){
   const b = balances(), open = debtList().filter(d => !d.settled).length;
   return `<div class="card"><div class="row between"><div class="sec-title" style="margin:0">Dugovanja</div><button class="btn sm solid" data-dnew="1">+ Dug</button></div>
@@ -822,13 +828,18 @@ document.addEventListener("click", e => {
 
 function vTroskovi(){
   const all = expList(), st = S.settings, rate = st.rate || 0.909;
-  const total = sumEur(all);
+  const SD = settledFor(null);
+  const total = sumEur(all) + SD.net;
   const budgetTotal = Object.values(st.budgets).reduce((a,b) => a + (+b||0), 0);
   const byCat = CATS.map(c => ({...c, s: sumEur(all.filter(e => e.cat === c.id)), b: +st.budgets[c.id] || 0}));
   let html = `<div class="card dark"><div class="eyebrow">Ukupno potrošeno</div><div class="big" style="margin:6px 0 2px">${eur(total)}</div>
     <div class="muted">${budgetTotal ? `od planiranih ${eur(budgetTotal)} · ostaje <b style="color:${total>budgetTotal?"#E59A8C":"#fff"}">${eur(budgetTotal-total)}</b>` : "Postavite budžet u Info → Postavke"}</div>
     ${budgetTotal ? `<div class="bar" style="margin-top:10px"><i class="${total>budgetTotal?"over":""}" style="width:${Math.min(100,total/budgetTotal*100)}%"></i></div>` : ""}
     <p class="muted small" style="margin:10px 0 0">Tečaj 1 € = ${fmt(1/rate)} $ · iznosi su po osobi</p>
+    ${SD.paid || SD.got ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)" class="small">
+      <div class="row between"><span class="muted">Troškovi</span><span style="color:#fff">${eur(sumEur(all))}</span></div>
+      ${SD.paid ? `<div class="row between" style="margin-top:4px"><span class="muted">Plaćeni tvoji dugovi</span><span style="color:#E59A8C">−${eur(SD.paid)}</span></div>` : ""}
+      ${SD.got ? `<div class="row between" style="margin-top:4px"><span class="muted">Vraćeno tebi</span><span style="color:#9FD3A8">+${eur(SD.got)}</span></div>` : ""}</div>` : ""}
     <div class="row between" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)"><span class="muted">Cijelo putovanje s plaćenim unaprijed</span><b style="color:#fff;white-space:nowrap">${eur(total + PREPAID_SUM)}</b></div></div>
   <div class="card"><div class="row between"><div class="sec-title" style="margin:0">Plaćeno prije puta</div><b>${eur(PREPAID_SUM)}</b></div>
     ${PREPAID.map(x => `<div class="exp" style="cursor:default"><div class="ico">${x.e}</div><div class="grow"><div>${esc(x.n)}</div><div class="muted small">${esc(x.s)}</div></div><div class="amt"><b>${eur(x.a)}</b></div></div>`).join("")}
@@ -839,7 +850,7 @@ function vTroskovi(){
   const ids = ["all","pre",...DAYS.map(d => d.id)];
   const T = tripKey();
   html += `<div class="chips">${ids.map(id => {
-    const d = dayById(id); const s = id==="all" ? total : sumEur(all.filter(e => e.day===id));
+    const d = dayById(id); const s = id==="all" ? total : sumEur(all.filter(e => e.day===id)) + settledFor(id).net;
     return `<button class="chip ${costDay===id?"on":""} ${id===T.k?"today":""}" data-cday="${id}"><small>${id==="all"?"sve":id==="pre"?"prije":d.d.replace(". 12.",".")}</small><b>${s?fmt(s,0)+" €":"–"}</b></button>`;
   }).join("")}</div>`;
   // "Sve": od današnjeg dana prema natrag (najnoviji prvi), "Prije puta" na kraju
@@ -850,7 +861,7 @@ function vTroskovi(){
     if (!l.length && !dl.length && costDay === "all") return;
     any = true;
     const usdSum = l.filter(e => e.cur !== "EUR").reduce((s,e)=>s+e.amt,0);
-    html += `<div class="card"><div class="row between" style="margin-bottom:4px"><h3>${esc(dayLabel(g))}</h3><div class="amt"><b>${eur(sumEur(l))}</b>${usdSum?`<small>${usd(usdSum)} u dolarima</small>`:""}</div></div>
+    html += `<div class="card"><div class="row between" style="margin-bottom:4px"><h3>${esc(dayLabel(g))}</h3><div class="amt"><b>${eur(sumEur(l) + settledFor(g).net)}</b>${usdSum?`<small>${usd(usdSum)} u dolarima</small>`:""}</div></div>
       ${l.map(expRow).join("") || `<div class="empty">Nema troškova za ovaj dan.</div>`}
       ${dl.length ? `<div class="sec-title" style="margin:12px 0 2px">Dugovanja</div>${dl.map(debtRow).join("")}` : ""}
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm grow" data-add="${g}">+ Trošak</button><button class="btn sm grow" data-dnew="1" data-dday="${g}">+ Dug</button></div></div>`;
