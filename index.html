@@ -251,6 +251,7 @@ const R = {
   d5:"https://www.google.com/maps/dir/Hotel+309,+309+W+14th+St,+New+York,+NY+10014/Chelsea+Market,+75+9th+Ave,+New+York,+NY+10011/Little+Island,+Pier+55,+New+York,+NY+10014/High+Line,+New+York,+NY+10011/The+Shops+at+Hudson+Yards,+20+Hudson+Yards,+New+York,+NY+10001/data=!4m2!4m1!3e2",
   d6:"https://www.google.com/maps/dir/New+York+City+Hall,+New+York,+NY+10007/New+York+County+Supreme+Court,+60+Centre+St,+New+York,+NY+10007/Brooklyn+Bridge,+New+York,+NY/Brooklyn+Bridge+Park,+Brooklyn,+NY+11201/Squibb+Park+Bridge,+Brooklyn,+NY+11201/Harriet's+Rooftop,+60+Furman+St,+Brooklyn,+NY+11201/Washington+St+%26+Water+St,+Brooklyn,+NY/Plymouth+St,+Brooklyn,+NY/Empire+Stores,+53+Water+St,+Brooklyn,+NY/data=!4m2!4m1!3e2"
 };
+const SOHO_SHOP = "https://www.google.com/maps/dir/SKIN1004+NYC+Flagship,+470+Broadway,+New+York,+NY+10013/T.J.+Maxx,+483+Broadway,+New+York,+NY+10013/Levi's+Store,+495+Broadway,+New+York,+NY+10012/data=!4m2!4m1!3e2";
 const gm = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q + ", New York");
 
 const DAYS = [
@@ -327,7 +328,8 @@ const DAYS = [
   items:[
    {h:8,t:"Jutro",x:"Doručak u Dominique Ansel Bakery",s:"Podzemnom A/C/E do Spring St (6 min) ili pješice kroz West Village (30 min)"},
    {h:9.5,t:"Prijepodne",x:"SoHo, Little Italy i Chinatown",s:"10 stanica, ≈ 30 min hoda"},
-   {h:12,t:"Podne",x:"Ručak u Wo Hopu, 17 Mott St",s:"$10–20 po osobi · SAMO GOTOVINA"},
+   {h:11,t:"11:00",x:"Shopping na Broadwayu: SKIN1004, T.J. Maxx, Levi's",s:"470, 483 i 495 Broadway – sve u jednom bloku, odmah kod Haughwout Buildinga · SKIN1004 otvara u 11 h"},
+   {h:12.5,t:"Podne",x:"Ručak u Wo Hopu, 17 Mott St",s:"$10–20 po osobi · SAMO GOTOVINA"},
    {h:13.5,t:"Popodne",x:"Shopping: Marshalls, 2nd STREET, Goodwill, TTH Vintage",s:"A/C/E od Canal St do 14 St – 8 Av"},
    {h:16.5,t:"≈ 16:30",x:"Zalazak sunca na krovu 230 Fifth",s:"Happy hour pon–pet do 17 h"}],
   blocks:[
@@ -340,7 +342,11 @@ const DAYS = [
    {k:"places",title:"Happy hour na 230 Fifth",l:[
      ["Burger + pivo $24.99 · Rosé $9 · Pivo $7","Frozen margarita $12 · Kokteli $10"],
      ["Za podijeliti","Guacamole $14 · Pileći štapići $15 · Krumpirići $12"]]},
-   {k:"links",l:[["Pješice do SoHoa",R.d4a],["Ruta: SoHo → Chinatown",R.d4b],["Ruta: shopping → 230 Fifth",R.d4c]]}]},
+   {k:"places",title:"Shopping u SoHou (Broadway)",l:[
+     ["SKIN1004 – 470 Broadway","Prva američka trgovina korejske kozmetike SKIN1004. Svaki dan 11–20 h."],
+     ["T.J. Maxx – 483 Broadway","Kod Broome St. Brendovi po sniženim cijenama, otprilike 9–21 h."],
+     ["Levi's SoHo – 495 Broadway","Velika trgovina s krojačkom radionicom i vintage kolekcijom, 9–21 h."]]},
+   {k:"links",l:[["Pješice do SoHoa",R.d4a],["Ruta: SoHo → Chinatown",R.d4b],["Shopping na Broadwayu",SOHO_SHOP],["Ruta: shopping → 230 Fifth",R.d4c]]}]},
  {id:"2026-12-10", n:5, dow:"Četvrtak", d:"10. 12.", title:"Parkovi na vodi i nebu", sub:"Chelsea Market, Little Island, High Line i Hudson Yards", tz:"ny",
   items:[
    {h:8.5,t:"Jutro",x:"Chelsea Market, dva bloka od hotela",s:"Za doručak Friedman's ili neka od pekarnica"},
