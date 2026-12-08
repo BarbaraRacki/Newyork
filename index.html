@@ -750,8 +750,9 @@ function people(){ return [...new Set(debtList().map(d => (d.person||"").trim())
 function peopleList(){ return `<datalist id="debtPeople">${people().map(p => `<option value="${esc(p)}">`).join("")}</datalist>`; }
 function balances(){
   const m = {};
-  debtList().filter(d => !d.settled).forEach(d => { const k = (d.person||"?").trim(); m[k] = (m[k]||0) + (d.dir === "owed" ? 1 : -1) * debtEur(d); });
-  return Object.entries(m).filter(([,v]) => Math.abs(v) >= 0.005).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]));
+  // po osobi i po valuti – bez preračunavanja, da dolarski dugovi ostanu u dolarima
+  debtList().filter(d => !d.settled).forEach(d => { const k = (d.person||"?").trim() + "\u0000" + (d.cur === "EUR" ? "EUR" : "USD"); m[k] = (m[k]||0) + (d.dir === "owed" ? 1 : -1) * d.amt; });
+  return Object.entries(m).filter(([,v]) => Math.abs(v) >= 0.005).map(([k,v]) => { const [p,c] = k.split("\u0000"); return [p, v, c]; }).sort((a,b) => a[0].localeCompare(b[0]) || (a[2] === "USD" ? -1 : 1));
 }
 function debtRow(d){
   const main = d.cur === "EUR" ? eur(d.amt) : usd(d.amt);
@@ -763,7 +764,7 @@ function debtRow(d){
 function debtSummaryCard(){
   const b = balances(), open = debtList().filter(d => !d.settled).length;
   return `<div class="card"><div class="row between"><div class="sec-title" style="margin:0">Dugovanja</div><button class="btn sm solid" data-dnew="1">+ Dug</button></div>
-    ${b.length ? b.map(([p,v]) => `<div class="row between" style="padding:9px 0;border-top:1px solid var(--line)"><span>${v > 0 ? `<b style="font-weight:500">${esc(p)}</b> ti duguje` : `Duguješ <b style="font-weight:500">${esc(p)}</b>`}</span><b style="color:${v > 0 ? "var(--ok)" : "var(--bad)"};white-space:nowrap">${eur(Math.abs(v))}</b></div>`).join("")
+    ${b.length ? b.map(([p,v,c]) => `<div class="row between" style="padding:9px 0;border-top:1px solid var(--line)"><span>${v > 0 ? `<b style="font-weight:500">${esc(p)}</b> ti duguje` : `Duguješ <b style="font-weight:500">${esc(p)}</b>`}</span><span class="amt" style="color:${v > 0 ? "var(--ok)" : "var(--bad)"}"><b>${c === "EUR" ? eur(Math.abs(v)) : usd(Math.abs(v))}</b>${c === "EUR" ? "" : `<small>≈ ${eur(Math.abs(v) * (S.settings.rate || 0.909))}</small>`}</span></div>`).join("")
       : `<p class="muted small" style="margin:8px 0 0">${Object.keys(S.debts).length ? "Sve je podmireno. 🎉" : "Kad netko plati za tebe ili ti za nekoga, zapiši to ovdje – ili pri unosu troška odaberi „Duguje mi pola“."}</p>`}
     ${open ? `<p class="muted small" style="margin:8px 0 0">${open} ${open === 1 ? "otvoreni dug" : "otvorenih dugova"} · kvačicom označi podmireno</p>` : ""}</div>`;
 }
